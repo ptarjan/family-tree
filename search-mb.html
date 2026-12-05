@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Manitoba Vital Statistics index search</title></head>
+<body style="font:16px sans-serif;margin:2em">
+<p id="m">Opening the Manitoba Vital Statistics index search (births, marriages, deaths) with the lookup filled in.</p>
+<form id="f" method="POST" action="https://vitalstats.gov.mb.ca/ListView.php"><noscript><button>Search the index</button></noscript></form>
+<script>
+// kind=Birth|Marriage|Death, last=surname, first=given names (optional), year=event year; the index form is POST-only
+var q = new URLSearchParams(location.search), kind = q.get("kind"), last = q.get("last"), year = q.get("year");
+if (["Birth", "Marriage", "Death"].indexOf(kind) < 0 || !last || !/^\d{4}$/.test(year || "")) {
+  document.getElementById("m").textContent = "This search link is incomplete.";
+} else {
+  var F = {BthDthMge: kind, lastname: last, LNameType: "Match Exactly", givenname: q.get("first") || "", GNameType: "Match Any",
+           city: "", PlaceType: "Match Any", year: year, DateType: "Match Year", Sort: "Date(asc)", Upper: "100", Lower: "1"};
+  var f = document.getElementById("f");
+  Object.keys(F).forEach(function (k) {
+    var i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = F[k]; f.appendChild(i);
+  });
+  f.submit();
+}
+</script></body></html>
