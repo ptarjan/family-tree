@@ -1,0 +1,25 @@
+/* DNA relatives (#viz=dna, dna.js): dots on a log axis, bands by side, almost no ink. */
+.dn { --dn-ink: #8a929c; --dn-b1: #c0392b; --dn-b2: #2a6fb0; --dn-b3: #2e8b57; max-width: 62rem; }
+:root[data-theme=dark] .dn { --dn-ink: #7b838d; --dn-b1: #ff6b5a; --dn-b2: #6aa9e8; --dn-b3: #5fc58a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .dn { --dn-ink: #7b838d; --dn-b1: #ff6b5a; --dn-b2: #6aa9e8; --dn-b3: #5fc58a; } }
+.dn .note { max-width: 46rem; color: var(--muted); font-size: .95rem; }
+.dn svg { display: block; overflow: visible; touch-action: manipulation; }
+.dn-t { fill: var(--muted); font-size: 11px; }
+.dn-band { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.dn-bar { fill: var(--dn-ink); fill-opacity: .55; cursor: pointer; } .dn-bar.sel { fill-opacity: 1; }
+.dn-n { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.dn-ax { stroke: var(--muted); stroke-width: 1; }
+.dn-d { fill: var(--dn-ink); fill-opacity: .5; cursor: pointer; }
+.dn-d.b1 { fill: var(--dn-b1); fill-opacity: 1; } .dn-d.b2 { fill: var(--dn-b2); fill-opacity: 1; } .dn-d.b3 { fill: var(--dn-b3); fill-opacity: 1; }
+.dn-d.sel { stroke: var(--ink); stroke-width: 1.5; fill-opacity: 1; }
+.dn-lab { font-size: 11px; } .dn-lab.b1 { fill: var(--dn-b1); } .dn-lab.b2 { fill: var(--dn-b2); } .dn-lab.b3 { fill: var(--dn-b3); }
+.dn-pick { min-height: 3.2em; font-size: .95rem; }
+.dn-tabs { display: flex; gap: .4rem; margin: .4rem 0 .8rem; }
+.dn-tabs button { font: inherit; padding: .45rem .9rem; min-height: 44px; border: 1px solid var(--muted); border-radius: .5rem; background: none; color: var(--ink); cursor: pointer; }
+.dn-tabs button.on { background: var(--ink); color: var(--bg, #fff); }
+#dn-grid canvas { display: block; max-width: 100%; touch-action: manipulation; border: 1px solid color-mix(in srgb, var(--muted) 40%, transparent); }
+.dn-cls { list-style: none; padding: 0; margin: 1rem 0 .5rem; max-width: 46rem; }
+.dn-cl { display: block; padding: .5rem .6rem .5rem 1.9rem; position: relative; border-radius: .4rem; cursor: pointer; font-size: .95rem; min-height: 44px; }
+.dn-cl.sel { outline: 2px solid var(--ink); }
+.dn-sw { position: absolute; left: .5rem; top: .75rem; width: .9rem; height: .9rem; border-radius: 3px; }
+.dn-lt { color: var(--muted); font-size: .88rem; }

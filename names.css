@@ -1,0 +1,39 @@
+/* Names handed down (#viz=names, names.js). Plain, after Tufte: no boxes or gridlines, colour only on the dots and joins. Blue is the
+   father's side, orange the mother's, grey both or neither; the colours follow the light and dark themes. */
+.nm { --nm-p: #2f6fb0; --nm-m: #d2761c; --nm-o: #8d8578; max-width: 62rem; }
+:root[data-theme=dark] .nm { --nm-p: #6fb0f0; --nm-m: #f0a050; --nm-o: #a79e8f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .nm { --nm-p: #6fb0f0; --nm-m: #f0a050; --nm-o: #a79e8f; } }
+.nm .note { max-width: 46rem; color: var(--muted); font-size: .95rem; }
+.nm-sub { margin: .1rem 0 .3rem; color: var(--muted); font-size: .86rem; max-width: 44rem; }
+ol.nm-chain { list-style: none; margin: .1rem 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .15rem; font-size: .92rem; }
+.nm-chain li + li::before { content: "→"; color: var(--muted); margin: 0 .35rem 0 .15rem; }
+.nm-chain li.gap a { color: var(--muted); font-style: italic; }
+.nm-chain b { font-weight: 700; }
+.nm-chain .d { color: var(--muted); font-size: .8rem; }
+.nm-axis { position: relative; height: 1.3rem; margin: .4rem 0 0; font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line); }
+.nm-axis span { position: absolute; top: 0; transform: translateX(-50%); }
+.nm-axis .nm-lv, .nm-axis span:first-child { transform: none; }
+.nm-list { list-style: none; margin: 0; padding: 0; }
+.nm-row { border-bottom: 1px solid var(--line); }
+.nm-line { display: block; width: 100%; min-height: 44px; padding: .35rem 0 .25rem; border: 0; border-radius: 0; background: none; color: var(--ink); text-align: left; font: inherit; font-size: .95rem; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nm-line:hover, .nm-line[aria-expanded=true] { background: var(--accent-soft); }
+.nm-h { display: flex; align-items: baseline; gap: .6rem; }
+.nm-name { font-weight: 600; }
+.nm-n { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.nm-run { margin-left: auto; color: var(--muted); font-size: .8rem; }
+.nm-plot { position: relative; display: block; margin-top: .15rem; }
+.nm-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.nm-plot path { fill: none; stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .4; }
+.nm-plot i { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; opacity: .85; }
+.nm-plot i.lv { border-radius: 1px; }
+.s-p { background: var(--nm-p); stroke: var(--nm-p); } .s-m { background: var(--nm-m); stroke: var(--nm-m); }
+.s-b, .s-o { background: var(--nm-o); stroke: var(--nm-o); }
+.nm-plot path[class] { background: none; }
+.nm-more { padding: .2rem .3rem .9rem; }
+.nm-r { margin: .2rem 0 .6rem; }
+.nm-cap { margin: .1rem 0; color: var(--muted); font-size: .82rem; }
+.nm-all { font-size: .9rem; margin-top: .3rem; }
+.nm-all summary { min-height: 32px; color: var(--accent); cursor: pointer; }
+ul.nm-ul { columns: 2 16rem; margin: 0; padding-left: 1rem; }
+ul.nm-ul li { break-inside: avoid; }
+@media (max-width: 640px) { .nm-run { font-size: .75rem; } }

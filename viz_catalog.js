@@ -1,0 +1,20 @@
+// Every chart view: {id (the #viz= route), label (short menu text), group (Ancestors, Places or Time), title, blurb}. The Charts menu (charts-menu.js) reads this list.
+window.VIZ_CATALOG = (window.VIZ_CATALOG || []).concat([
+  { id: "fan", label: "Fan chart", group: "Ancestors", title: "Fan chart", blurb: "You at the centre and your ancestors in rings round you, one ring a generation, with round portraits." },
+  { id: "origins", label: "Origins", group: "Places", title: "Origins river", blurb: "Which countries your ancestors were born in, generation by generation, with the paper-trail share." },
+  { id: "migration", label: "Migration map", group: "Places", title: "Migration map", blurb: "Where the family were born and died on a map, decade by decade." },
+  { id: "decades", label: "Maps by decade", group: "Places", title: "Decades", blurb: "One small map per decade on the same projection; tap one to open the migration map there." },
+  { id: "timeline", label: "Timeline", group: "Time", title: "Timeline with history", blurb: "Your direct ancestors as bars from birth to death, with the history they lived through." },
+  { id: "lifespans", label: "Lifespans", group: "Time", title: "Lifespans over time", blurb: "How long people lived by birth year, counting those still alive as at least this old." },
+  { id: "dna", label: "DNA relatives", group: "Ancestors", title: "DNA relatives", blurb: "The tester's 23andMe matches by how much DNA they share and which side, tied to the tree where it can be; no names." },
+  { id: "names", label: "Names handed down", group: "Ancestors", title: "Names handed down", blurb: "How given names, in any language, recur through the generations, with who passed each one on." },
+  { id: "lifelines", label: "Lifelines", group: "Time", title: "Lifelines", blurb: "Each person as a line from birth to death; couples' lines merge, and children branch off." },
+  { id: "families", label: "Surnames through time", group: "Time", title: "Families through time", blurb: "A line for each common surname: how many people of that name were alive in each year since 1700, with the busiest year in red." },
+  { id: "minard", label: "How the family crossed", group: "Places", title: "How the family crossed", blurb: "Minard-style bands from old-country villages over the Atlantic to the Prairies, Ontario and the US, with the decade each line crossed." },
+  { id: "slope", label: "Old vs new country", group: "Places", title: "Old country, new country", blurb: "A slopegraph of birth countries: the share of the family born in each country before 1900 against from 1900 on." },
+  { id: "globe", label: "Globe", group: "Places", title: "Where they lived last", blurb: "A globe of where relatives died or live now, a dot per place sized by people and coloured by how close they are to you; tap a place for who is there." },
+  { id: "known", label: "How much we know", group: "Ancestors", title: "How much we know", blurb: "Every ancestor to generation 8 as a square, shaded by what the tree holds on them; the thinnest are listed." },
+  { id: "faces", label: "Faces", group: "Ancestors", title: "Faces across the generations", blurb: "Life portraits of the family side by side, by generation or by birth decade, to see who looks like whom." },
+  { id: "families-size", label: "Family size", group: "Time", title: "Family size", blurb: "How old people were at marriage, how many children they had and how long a generation was, by decade of birth." },
+  { id: "work", label: "Work", group: "Time", title: "What the family did for work", blurb: "A streamgraph of the family's jobs by decade, the most unusual job titles, and who held each one." },
+]);

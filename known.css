@@ -1,0 +1,33 @@
+/* How much we know about each ancestor (#viz=known, known.js): one H-tree of squares, shaded in the page's ink; empty dashed squares are
+   the missing; the one red dot marks a life photo. Plain, no frame or grid. */
+.kn { --kn-red: #c0392b; max-width: 62rem; }
+:root[data-theme=dark] .kn { --kn-red: #ff6b5a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .kn { --kn-red: #ff6b5a; } }
+.kn .note { max-width: 46rem; color: var(--muted); font-size: .95rem; }
+.kn-head { font-size: 1.25rem; line-height: 1.35; margin: .3rem 0 .4rem; }
+.kn-chart { margin: .6rem 0 0; }
+.kn-chart svg { display: block; width: 100%; height: auto; max-height: 82vh; margin: 0 auto; }
+.kn-edges line { stroke: var(--line); stroke-width: .08; }
+.kn-chart .f { fill: var(--ink); }
+.kn-chart .o { fill: none; stroke: var(--bg); stroke-width: .05; }
+.kn-chart .e { fill: none; stroke: var(--muted); stroke-opacity: .55; stroke-width: .07; stroke-dasharray: .22 .18; }
+.kn-chart .e.h { stroke-dasharray: none; stroke-opacity: .3; }
+.kn-chart .ph { fill: var(--kn-red); stroke: var(--bg); stroke-width: .05; }
+.kn-chart a { cursor: pointer; }
+.kn-chart a:hover .o { stroke: var(--accent); stroke-width: .16; }
+.kn-lab text { fill: var(--ink); text-anchor: middle; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  paint-order: stroke; stroke: var(--bg); stroke-width: .28; stroke-linejoin: round; pointer-events: none; }
+.kn-legend { display: flex; flex-wrap: wrap; gap: .2rem .9rem; align-items: center; margin: .5rem 0 1rem; color: var(--muted); font-size: .85rem; }
+.kn-legend span { display: inline-flex; align-items: center; gap: .3rem; }
+.kn-legend i { display: inline-block; width: .9rem; height: .9rem; background: var(--ink); }
+.kn-legend .kn-ph i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--kn-red); }
+.kn-legend .kn-em i { background: none; border: 1px dashed var(--muted); }
+.kn-list { padding-left: 1.6rem; }
+.kn-list li { margin: .45rem 0; }
+.kn-list .d { color: var(--muted); font-size: .9rem; }
+.kn-miss { display: block; color: var(--muted); font-size: .85rem; }
+.kn-gens { list-style: none; margin: 0 0 2rem; padding: 0; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.kn-gens li { display: grid; grid-template-columns: 1.5rem 1fr 7.5rem; align-items: center; column-gap: .5rem; min-height: 1.5rem; }
+.kn-gens li > span { text-align: right; }
+.kn-gens b { display: block; height: .6rem; background: var(--ink); opacity: .55; }
+.kn-gens em { font-style: normal; text-align: right; }

@@ -1,0 +1,39 @@
+.mm { --mm-land: #ece6d8; --mm-sea: #dfe8ec; max-width: 90rem; }
+:root[data-theme=dark] .mm { --mm-land: #2a2823; --mm-sea: #16181a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .mm { --mm-land: #2a2823; --mm-sea: #16181a; } }
+.mm .note { max-width: 46rem; color: var(--muted); font-size: .95rem; }
+.mm h1 { margin-bottom: .3rem; }
+.mm-wrap { display: grid; grid-template-columns: 1fr; gap: .8rem; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.mm-map { position: relative; height: 62dvh; min-height: 300px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--mm-sea); touch-action: none; z-index: 0; }
+.mm-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 450; }
+.mm .leaflet-container { font: inherit; font-size: .75rem; background: var(--mm-sea); }
+.mm .leaflet-control-zoom a { min-width: 44px; min-height: 44px; line-height: 44px; font-size: 1.3rem; }
+.mm-land { fill: var(--mm-land); stroke: var(--line); }
+.mm-side { min-width: 0; }
+.mm-bar { display: flex; align-items: center; gap: .8rem; }
+.mm-bar button { min-width: 5.5rem; min-height: 44px; padding: .4rem 1rem; background: var(--accent); color: var(--onaccent); font-size: 1rem; }
+.mm-decade { font-size: 1.9rem; font-weight: 650; color: var(--accent); font-variant-numeric: tabular-nums; }
+.mm input[type=range] { width: 100%; height: 44px; margin: .3rem 0 0; accent-color: var(--accent); }
+.mm-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; margin-top: -.4rem; }
+.mm-sum { margin: .5rem 0; font-size: .95rem; line-height: 1.4; }
+.mm-seg { display: flex; margin: .4rem 0; border: 1px solid var(--accent); border-radius: 8px; overflow: hidden; }
+.mm-seg button { flex: 1 1 0; border: 0; border-radius: 0; min-height: 44px; padding: .4rem .5rem; background: var(--field); color: var(--accent); }
+.mm-seg button + button { border-left: 1px solid var(--accent); }
+.mm-seg button[aria-pressed=true] { background: var(--accent); color: var(--onaccent); }
+.mm-legend { list-style: none; margin: .5rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .85rem; color: var(--legend, var(--muted)); }
+.mm-sw { display: inline-block; width: .85rem; height: .85rem; border-radius: 50%; margin-right: .4rem; vertical-align: -.1rem; }
+.mm-sw.ring { background: none; border: 1.5px dashed var(--muted); }
+.mm-info h2 { font-size: 1.1rem; margin: .4rem 0 .2rem; }
+.mm-list { list-style: none; margin: .3rem 0; padding: 0; max-height: 14rem; overflow: auto; font-size: .95rem; }
+.mm-list li { padding: .3rem 0; border-bottom: 1px solid var(--line); }
+.mm-yrs { color: var(--muted); font-size: .85rem; }
+@media (min-width: 900px) and (orientation: landscape) {
+  .mm-wrap { grid-template-columns: minmax(0, 1fr) 21rem; align-items: start; }
+  .mm-map { height: calc(100dvh - 13rem); min-height: 380px; }
+  .mm-side { max-height: calc(100dvh - 13rem); min-height: 380px; overflow-y: auto; }
+  .mm-list { max-height: none; }
+}
+@media (max-width: 600px) { .mm-map { height: 55dvh; } .mm-decade { font-size: 1.6rem; } .mm-legend { gap: .2rem .7rem; } }
+.mm .mm-tiles { opacity: .85; }
+:root[data-theme=dark] .mm .mm-tiles { filter: invert(1) hue-rotate(180deg) brightness(.8) contrast(.9); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .mm .mm-tiles { filter: invert(1) hue-rotate(180deg) brightness(.8) contrast(.9); } }
