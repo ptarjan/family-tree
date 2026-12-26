@@ -1,0 +1,40 @@
+/* Surname river (#viz=surnames, surname-river.js): the SVG is drawn at the width of its box; a narrow phone scrolls it sideways */
+.sr h1 { margin-bottom: .2rem; }
+.sr-intro { color: var(--muted); max-width: 46rem; margin: .2rem 0 .8rem; }
+.sr-intro summary { cursor: pointer; font-size: .95rem; color: var(--accent); }
+.sr-intro p { margin: .4rem 0 0; }
+.sr-bar { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; margin: .4rem 0 .6rem; }
+.sr-bar button { white-space: nowrap; }
+.sr-grp { display: inline-flex; align-items: center; gap: .4rem; }
+.sr-val { min-width: 6.4rem; text-align: center; font: 600 .85rem system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
+.sr-wrap { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; background: linear-gradient(var(--chart1), var(--chart2));
+  border: 1px solid var(--line); border-radius: 8px; overscroll-behavior-x: contain; }
+.sr-svg { display: block; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; user-select: none; -webkit-user-select: none; }
+.sr-guide { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
+.sr-head { fill: var(--ink); font-size: 11.5px; font-weight: 600; }
+.sr-sub { fill: var(--muted); font-size: 10.5px; }
+.sr-band { cursor: pointer; stroke: var(--bg); stroke-width: 1; fill-opacity: .94; transition: opacity .2s; outline: none; -webkit-tap-highlight-color: transparent; }
+.sr-band.dim { opacity: .28; }
+.sr-band.on { stroke: var(--ink); stroke-width: 2; }
+.sr-band:focus-visible { stroke: var(--ink); stroke-width: 2; }
+html:not(.touch) .sr-band:hover { fill-opacity: 1; stroke: var(--ink); }
+.sr-name, .sr-pct { fill: #fff; stroke: rgba(0, 0, 0, .5); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; pointer-events: none; font-weight: 650; }
+.sr-pct { font-size: 10.5px; font-weight: 600; }
+.sr-home { fill: var(--accent); }
+.sr-homet { fill: var(--onaccent); font-size: 14px; font-weight: 650; pointer-events: none; }
+.sr-legend { display: flex; flex-wrap: wrap; gap: .4rem; margin: .8rem 0 .2rem; }
+.sr-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .65rem; border-radius: 999px; font-size: .85rem; border-color: var(--line); color: var(--ink); background: var(--field); }
+.sr-chip.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.sr-chip .sw { width: .8rem; height: .8rem; border-radius: 3px; flex: none; }
+.sr-chip .sw.u { background-image: repeating-linear-gradient(45deg, transparent 0 3px, rgba(0, 0, 0, .35) 3px 5px) !important; }
+html:not(.touch) .sr-chip:hover { border-color: var(--ink); }
+.sr-list h2 { margin-top: 1.2rem; }
+.sr-list h3 { margin: 1rem 0 .2rem; font-size: 1rem; }
+.sr-list ul { margin: .2rem 0; padding-left: 1.2rem; columns: 18rem; column-gap: 1.5rem; }
+.sr-list li { break-inside: avoid; padding: .1rem 0; }
+.sr-list .d, .sr-hint { color: var(--muted); font-size: .9rem; }
+.sr-head1 { font-size: clamp(1rem, 3.6vw, 1.15rem); line-height: 1.4; max-width: 46rem; margin: .2rem 0 .5rem; color: var(--ink); }
+.sr-mode.on { background: var(--accent); color: var(--onaccent); }
+.sr-mode:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.sr-mode:last-child { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; }
+.sr-chip .sw.n { background-image: radial-gradient(rgba(0, 0, 0, .3) 1px, transparent 1.5px); background-size: 4px 4px; }
