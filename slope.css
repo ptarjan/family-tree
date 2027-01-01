@@ -1,0 +1,40 @@
+/* Old country against new (#viz=slope, slope.js): a Tufte slopegraph. Serif, no gridlines or frames; the lines are grey except the
+   highlighted countries, whose colour is set inline. The SVG is drawn at the width of its box (slope.js draws it again on rotation). */
+.sl { max-width: 60rem; margin: 0 auto; }
+.sl h1 { margin-bottom: .2rem; }
+.sl-intro { color: var(--muted); max-width: 42rem; margin: .1rem 0 .4rem; }
+.sl-sec { margin: 1.4rem 0 2rem; }
+.sl-sec h2 { margin: 0 0 .15rem; font-size: 1.2rem; font-weight: 600; }
+.sl-head { font-size: 1.2rem; line-height: 1.35; max-width: 42rem; margin: .1rem 0 .5rem; font-style: italic; }
+.sl-plot { overflow: hidden; }
+.sl-svg { display: block; max-width: 100%; user-select: none; -webkit-user-select: none; }
+.sl-colh { fill: var(--ink); font-size: 15px; font-weight: 600; }
+.sl-cols { fill: var(--muted); font-size: 12.5px; font-style: italic; }
+.sl-c { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.sl-hit { stroke: transparent; stroke-width: 16px; stroke-linecap: round; }
+.sl-ln { stroke: var(--conn); stroke-width: 1; opacity: .75; fill: none; transition: opacity .2s; }
+.sl-dot { fill: var(--conn); }
+.sl-lab { fill: var(--muted); }
+.sl-n { font-variant-numeric: lining-nums tabular-nums; }
+.sl-c.hi .sl-ln { stroke-width: 2.4; opacity: 1; }
+.sl-c.hi .sl-lab { fill: var(--ink); font-weight: 600; }
+.sl-c.ot .sl-ln { stroke-dasharray: 2 4; }
+.sl-c.on .sl-ln { stroke: var(--ink); stroke-width: 3; opacity: 1; }
+.sl-c.on .sl-dot { fill: var(--ink); }
+.sl-c.on .sl-lab { fill: var(--ink); font-weight: 700; }
+.sl-c.dim { opacity: .35; }
+.sl-c:focus-visible .sl-ln { stroke: var(--ink); stroke-width: 3; }
+html:not(.touch) .sl-c:hover .sl-ln { stroke-width: 3; }
+html:not(.touch) .sl-c:hover .sl-lab { fill: var(--ink); }
+.sl-pick { margin: .6rem 0 0; }
+.sl-hint { margin: .2rem 0; }
+.sl-pickhead { display: flex; align-items: center; gap: .8rem; margin: .2rem 0 .3rem; font-size: 1.05rem; }
+.sl-cols2 { display: flex; flex-wrap: wrap; gap: .4rem 2rem; }
+.sl-col { flex: 1 1 18rem; min-width: 0; }
+.sl-col h3 { margin: .6rem 0 .2rem; font-size: 1rem; }
+.sl-count { color: var(--muted); font-weight: 400; font-size: .9rem; }
+.sl-col ul { list-style: none; margin: 0; padding: 0; }
+.sl-col li { padding: .22rem 0; border-top: 1px solid var(--line); font-size: .95rem; line-height: 1.35; }
+.sl-y, .sl-pl, .sl-w { color: var(--muted); font-size: .85rem; }
+.sl-all { margin: .4rem 0; }
+.sl-foot, .sl-end { max-width: 44rem; }

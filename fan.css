@@ -1,0 +1,43 @@
+/* The fan chart view (fan.js): a toolbar, a legend and a body that fills what the screen has under the header (--fanhdr, kept by fan.js) */
+.fanview { --fl: 80%; display: flex; flex-direction: column; height: calc(100vh - var(--fanhdr, 3.4rem) - 2rem); height: calc(100dvh - var(--fanhdr, 3.4rem) - 2rem); min-height: 20rem;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+:root[data-theme=dark] .fanview { --fl: 30%; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .fanview { --fl: 30%; } }
+.fanbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; padding-bottom: .5rem; }
+.fantitle { font-size: .95rem; font-weight: 650; min-width: 0; }
+.fanbar button, .fanlegend .chip { font: inherit; font-size: .85rem; color: var(--ink); background: var(--box); border: 1px solid var(--boxline); border-radius: 6px; min-height: 2.5rem; padding: .3rem .8rem; }
+.fanmodes, .fanzoom { display: inline-flex; gap: 0; }
+.fanmodes button { border-radius: 0; margin-left: -1px; }
+.fanmodes button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; } .fanmodes button:last-child { border-radius: 0 6px 6px 0; }
+.fanmodes button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--onaccent); }
+.fanzoom button { min-width: 2.5rem; border-radius: 0; margin-left: -1px; padding: .3rem .6rem; }
+.fanzoom button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; } .fanzoom button:last-child { border-radius: 0 6px 6px 0; }
+.fanlegend { flex: none; display: flex; flex-wrap: wrap; gap: .3rem .4rem; padding-bottom: .5rem; max-height: 6.4rem; overflow-y: auto; }
+.fanlegend .chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem; padding: .15rem .6rem; font-size: .8rem; border-radius: 999px; }
+.fanlegend .chip i { width: .9rem; height: .9rem; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .25); flex: none; }
+.fanlegend .chip .cnt { color: var(--muted); }
+.fanlegend .chip.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.fanlegend .chip[disabled] { opacity: 1; }
+.fanbody { flex: 1 1 0; min-height: 0; position: relative; overflow: hidden; background: var(--chart1); border: 1px solid var(--line); border-radius: 8px; touch-action: none; overscroll-behavior: contain; cursor: grab; user-select: none; -webkit-user-select: none; }
+.fanbody.drag { cursor: grabbing; }
+.fansvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fanhint { flex: none; margin: .4rem 0 0; font-size: .8rem; color: var(--muted); text-align: center; }
+.fansvg .w { stroke: var(--bg); stroke-width: .8px; vector-effect: non-scaling-stroke; cursor: pointer; outline: none; transition: opacity .15s; }
+.fansvg .w.hid { fill: none; stroke: var(--conn); stroke-dasharray: 3 3; cursor: default; opacity: .7; }
+.fansvg .w.dim { opacity: .22; }
+.fansvg .w:focus-visible { stroke: var(--ink); stroke-width: 2.5px; }
+html:not(.touch) .fansvg .w:not(.hid):hover { stroke: var(--ink); stroke-width: 1.6px; }
+.fansvg .nm { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-weight: 600; }
+.fansvg .yr { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; opacity: .78; }
+.fansvg .lb.hid .nm { font-weight: 400; font-style: italic; fill: var(--muted); }
+.fansvg .phring { fill: var(--box); stroke: var(--conn); stroke-width: .5px; vector-effect: non-scaling-stroke; }
+.fansvg .ph { pointer-events: none; }
+@media (max-width: 600px), (max-height: 520px) {
+  main:has(.fanview) { padding: .5rem; }
+  .fanview { height: calc(100dvh - var(--fanhdr, 3.4rem) - 1rem); min-height: 0; }
+  .fanhint, .fantitle, .fanmodes .lg { display: none; }
+  .fanbar { padding-bottom: .4rem; flex-wrap: nowrap; }
+  .fanbar button { padding: .3rem .55rem; font-size: .8rem; }
+  .fanlegend { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; max-height: none; padding-bottom: .4rem; -webkit-overflow-scrolling: touch; }
+  .fanlegend .chip { flex: none; white-space: nowrap; }
+}

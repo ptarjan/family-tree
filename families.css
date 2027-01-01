@@ -1,0 +1,48 @@
+/* Families through time (#viz=families, families.js) and the life bar in the Everyone list. Plain, after Tufte: serif small text, no
+   gridlines or boxes, numbers aligned; colours follow the site's light and dark themes through the shared variables. */
+.fm { --fm-red: #c0392b; max-width: 62rem; }
+:root[data-theme=dark] .fm { --fm-red: #ff6b5a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .fm { --fm-red: #ff6b5a; } }
+.fm .note { max-width: 46rem; color: var(--muted); font-size: .95rem; }
+.fm-sort { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; margin: .8rem 0 .4rem; color: var(--muted); font-size: .9rem; }
+.fm-sort button { min-height: 44px; padding: .3rem .8rem; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--accent); }
+.fm-sort button[aria-pressed=true] { border-bottom-color: var(--ink); color: var(--ink); font-weight: 600; }
+.fm-head, .fm-line { display: grid; grid-template-columns: minmax(6rem, 10rem) 3.2rem 3rem minmax(9rem, 1fr) 3rem 8.5rem; align-items: center; column-gap: .5rem;
+  font-variant-numeric: tabular-nums; }
+.fm-head { margin-top: .6rem; padding: 0 .3rem; font-size: .78rem; color: var(--muted); border-bottom: 1px solid var(--line); line-height: 1.8; }
+.fm-n, .fm-a, .fm-z { text-align: right; }
+.fm-pk { text-align: left; white-space: nowrap; }
+.fm-list { list-style: none; margin: 0; padding: 0; }
+.fm-row { border-bottom: 1px solid var(--line); }
+.fm-line { width: 100%; min-height: 44px; padding: .15rem .3rem; border: 0; border-radius: 0; background: none; color: var(--ink); text-align: left;
+  font: inherit; font-size: .95rem; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fm-line:hover, .fm-line[aria-expanded=true] { background: var(--accent-soft); }
+.fm-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fm-a, .fm-z { color: var(--muted); font-size: .85rem; }
+.fm-pk b { color: var(--fm-red); font-weight: 600; }
+.fm-pk { font-size: .85rem; color: var(--muted); }
+.fm-sp { position: relative; display: block; height: 24px; }
+.fm-sp svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fm-sp polyline { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.fm-sp svg * { vector-effect: non-scaling-stroke; }
+.fm-sp.none { color: var(--muted); font-size: .8rem; line-height: 24px; }
+.fm-dot { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--fm-red); }
+.fm-axis { height: 1.2rem; }
+.fm-axis span { position: absolute; top: 0; transform: translateX(-50%); }
+.fm-axis span:first-child { transform: none; }
+.fm-people { padding: .2rem .3rem .8rem; }
+.fm-sub { margin: .2rem 0 .4rem; color: var(--muted); font-size: .88rem; max-width: 44rem; }
+ul.fm-ul { columns: 2 16rem; margin: 0; padding-left: 1rem; font-size: .92rem; }
+ul.fm-ul li { break-inside: avoid; }
+@media (max-width: 640px) {
+  .fm-head { display: none; }
+  .fm-line { grid-template-columns: 2.8rem minmax(0, 1fr) 2.8rem 7.5rem; grid-template-areas: "name name n pk" "a sp sp z"; row-gap: .1rem; padding: .35rem .3rem; }
+  .fm-line .fm-name { grid-area: name; } .fm-line .fm-n { grid-area: n; } .fm-line .fm-pk { grid-area: pk; }
+  .fm-line .fm-a { grid-area: a; } .fm-line .fm-sp { grid-area: sp; } .fm-line .fm-z { grid-area: z; }
+  .fm-line .fm-a { text-align: left; } .fm-line .fm-z { text-align: right; }
+}
+/* the Everyone list's life bar: the years lived on the same 1700-to-today line, no taller than the text */
+.lb { position: relative; display: inline-block; width: 5rem; height: .55em; margin-left: .45rem; vertical-align: baseline; border-bottom: 1px solid var(--line); }
+.lb i { position: absolute; top: 0; bottom: 0; background: var(--muted); border-radius: 1px; }
+.lb.est i { opacity: .45; }
+.fm-sp polyline.grey { stroke: var(--muted); stroke-opacity: .6; stroke-dasharray: 2 2; }

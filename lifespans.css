@@ -1,0 +1,65 @@
+/* Lifespans over time (#viz=lifespans, lifespans.js). Colours follow the site's light and dark themes through the shared variables. */
+.ls { --ls-m: #3a6fa8; --ls-f: #b8486a; --ls-u: #8a8174; max-width: 72rem; }
+:root[data-theme=dark] .ls { --ls-m: #6fa6dc; --ls-f: #e0809c; --ls-u: #a79e8f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ls { --ls-m: #6fa6dc; --ls-f: #e0809c; --ls-u: #a79e8f; } }
+.ls .note { max-width: 46rem; color: var(--muted); font-size: .95rem; }
+.ls-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin: .8rem 0 .5rem; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.ls-seg { display: inline-flex; border: 1px solid var(--accent); border-radius: 8px; overflow: hidden; }
+.ls-seg button { border: 0; border-radius: 0; min-height: 44px; padding: .4rem .9rem; background: var(--field); color: var(--accent); }
+.ls-seg button + button { border-left: 1px solid var(--accent); }
+.ls-seg button[aria-pressed=true] { background: var(--accent); color: var(--onaccent); }
+.ls-cty { display: inline-flex; align-items: center; gap: .5rem; font-size: .95rem; color: var(--muted); }
+.ls-cty select { font: inherit; font-size: .95rem; min-height: 44px; max-width: 100%; padding: .3rem .5rem; border: 1px solid var(--fieldline); border-radius: 8px; background: var(--field); color: var(--ink); }
+.ls-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; margin: .3rem 0; font-size: .85rem; color: var(--legend); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.ls-legend .sw { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; margin-left: .5rem; }
+.sw.dot.M, svg .dot.M { fill: var(--ls-m); background: var(--ls-m); }
+.sw.dot.F, svg .dot.F { fill: var(--ls-f); background: var(--ls-f); }
+.sw.dot.u, svg .dot.u { fill: var(--ls-u); background: var(--ls-u); }
+.sw.dot.ap { background: none; border: 1.5px solid var(--ls-u); width: .75rem; height: .75rem; }
+.sw.mean { width: 1.1rem; height: 0; border-radius: 0; border-top: 3px solid var(--ink); }
+.sw.band { width: 1.1rem; height: .9rem; border-radius: 2px; background: var(--accent-soft); border: 1px solid var(--accent); }
+.ls-plot { position: relative; margin: 0 -1rem; padding: 0 1rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  background: linear-gradient(var(--chart1), var(--chart2)); touch-action: manipulation; }
+.ls-plot svg { display: block; max-width: 100%; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: crosshair; }
+.ls-plot .grid { stroke: var(--line); stroke-width: 1; }
+.ls-plot .grid.fine { stroke-dasharray: 2 4; opacity: .7; }
+.ls-plot .grid.vert { opacity: .6; }
+.ls-plot .tick { fill: var(--muted); font: 11px system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.ls-plot .dot { fill-opacity: .55; stroke: none; }
+.ls-plot .dot.ap { fill-opacity: .12; stroke: currentColor; stroke-width: 1; }
+.ls-plot .dot.ap.M { stroke: var(--ls-m); } .ls-plot .dot.ap.F { stroke: var(--ls-f); } .ls-plot .dot.ap.u { stroke: var(--ls-u); }
+.ls-plot .band { fill: var(--accent); fill-opacity: .14; stroke: var(--accent); stroke-opacity: .35; stroke-width: 1; }
+.ls-plot .mean { stroke: var(--ink); stroke-width: 3; stroke-linecap: butt; }
+.ls-plot .join { stroke: var(--ink); stroke-width: 1; opacity: .55; }
+.ls-plot .cut { fill: var(--muted); fill-opacity: .13; }
+.ls-plot .cut.deep { fill-opacity: .2; }
+.ls-plot .cutnote { fill: var(--muted); font: italic 12px system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.ls-plot .limit { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; opacity: .8; }
+.sw.cut { width: 1.1rem; height: .9rem; border-radius: 2px; background: color-mix(in srgb, var(--muted) 25%, transparent); border: 1px dashed var(--muted); }
+.ls-plot .kmline { fill: none; stroke: var(--story); stroke-width: 2.4; stroke-dasharray: 7 5; stroke-linejoin: round; }
+.ls-plot .kmdot { fill: var(--chart2); stroke: var(--story); stroke-width: 2.2; }
+.ls-plot .kmnote { fill: var(--story); font: italic 600 12px system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; paint-order: stroke; stroke: var(--chart2); stroke-width: 3px; }
+.sw.est { width: 1.2rem; height: 0; border-radius: 0; border-top: 3px dashed var(--story); margin-right: .1rem; }
+.ls-plot .ring { fill: none; stroke: var(--ink); stroke-width: 2; }
+.ls-plot .decade { fill: var(--accent); fill-opacity: .12; stroke: var(--accent); stroke-width: 1.5; }
+.ls-pick { min-height: 4.4rem; margin: .5rem 0; padding: .5rem .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--box);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: .95rem; display: flex; align-items: center; }
+.ls-pick .hint { color: var(--muted); }
+.ls-pick a.go { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .3rem; width: 100%; min-height: 44px; color: var(--ink); text-decoration: none; }
+.ls-pick a.go b { color: var(--accent); }
+.ls-pick .open { margin-left: auto; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.ls-high { list-style: none; padding: 0; max-width: 52rem; }
+.ls-high li { margin: .55rem 0; padding-left: 1.1rem; position: relative; }
+.ls-high li::before { content: ""; position: absolute; left: 0; top: .6em; width: .45rem; height: .45rem; border-radius: 50%; background: var(--accent); }
+.ls-high a { padding: .15rem 0; }
+.ls-table { max-width: 46rem; margin: 1rem 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.ls-table summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--accent); }
+.ls-table table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.ls-table th, .ls-table td { text-align: right; padding: .3rem .5rem; border-bottom: 1px solid var(--line); }
+.ls-table th:first-child, .ls-table td:first-child { text-align: left; }
+.ls-table th { font-weight: 600; color: var(--muted); }
+@media (max-width: 600px) {
+  .ls h1 { font-size: 1.4rem; }
+  .ls-seg button { padding: .4rem .6rem; font-size: .85rem; }
+  .ls-pick { min-height: 6rem; }
+}

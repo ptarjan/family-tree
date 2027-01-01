@@ -1,0 +1,30 @@
+/* Family size (#viz=families-size, family-size.js): small panels, one median line and a light band each, labels on the data. */
+.fs { --fs-a: #2f6fb0; --fs-b: #c4561c; max-width: 72rem; }
+:root[data-theme=dark] .fs { --fs-a: #6fa6dc; --fs-b: #f0915a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .fs { --fs-a: #6fa6dc; --fs-b: #f0915a; } }
+.fs .note { max-width: 48rem; color: var(--muted); font-size: .95rem; }
+.fs-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 1.2rem; margin: 1rem 0 .4rem; }
+@media (max-width: 1000px) { .fs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .fs-grid { grid-template-columns: minmax(0, 1fr); } }
+.fs-panel { margin: 0; min-width: 0; }
+.fs-panel figcaption { font-size: .9rem; line-height: 1.25; min-height: 2.6em; }
+.fs-panel figcaption b { display: block; font-weight: 600; }
+.fs-panel figcaption span { color: var(--muted); font-size: .8rem; }
+.fs-panel svg { display: block; width: 100%; height: auto; font-family: inherit; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.fs .grid { stroke: var(--line); stroke-width: .6; }
+.fs .tick { fill: var(--muted); font-size: 9px; font-variant-numeric: tabular-nums; }
+.fs .sel { fill: var(--accent-soft); }
+.fs .band { stroke: none; opacity: .18; fill: var(--ink); }
+.fs .med { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.fs .pt { fill: var(--ink); }
+.fs .end { fill: var(--ink); font-size: 10px; font-weight: 600; }
+.fs .med.a { stroke: var(--fs-a); } .fs .pt.a, .fs .band.a, .fs .end.a { fill: var(--fs-a); }
+.fs .med.b { stroke: var(--fs-b); } .fs .pt.b, .fs .band.b, .fs .end.b { fill: var(--fs-b); }
+.fs .med.f { stroke: var(--muted); } .fs .pt.f, .fs .band.f, .fs .end.f { fill: var(--muted); }
+.fs-read { min-height: 3.2em; max-width: 60rem; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.fs .hint { color: var(--muted); }
+.fs-high { padding-left: 1.1rem; max-width: 48rem; }
+.fs-high li { margin: .3rem 0; }
+.fs-high .d { color: var(--muted); font-size: .9em; }
+.fs .stop { stroke: var(--muted); stroke-width: .6; stroke-dasharray: 2 2; }
+.fs .stopnote { fill: var(--muted); font-size: 7.5px; }

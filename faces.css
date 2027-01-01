@@ -1,0 +1,19 @@
+/* Faces across the generations (#viz=faces, faces.js). Square portraits all one size in rows, a few small lines of text under each; no
+   frames, no boxes. Colours follow the site's themes through the shared variables. */
+.fc { max-width: 70rem; --fs: 92px; }
+.fc .note { max-width: 46rem; color: var(--muted); font-size: .95rem; }
+.fc-mode { display: flex; flex-wrap: wrap; gap: .3rem .5rem; margin: .8rem 0 .4rem; }
+.fc-mode button { min-height: 44px; padding: .3rem .8rem; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--accent); font: inherit; }
+.fc-mode button[aria-pressed=true] { border-bottom-color: var(--ink); color: var(--ink); font-weight: 600; }
+.fc-row { padding: .7rem 0 .5rem; border-bottom: 1px solid var(--line); }
+.fc-row h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
+.fc-c { font-weight: 400; font-size: .8rem; color: var(--muted); margin-left: .4rem; }
+.fc-faces { display: flex; flex-wrap: wrap; gap: .7rem .6rem; }
+.fc-t { display: flex; flex-direction: column; width: var(--fs); color: var(--ink); text-decoration: none; line-height: 1.2; -webkit-tap-highlight-color: transparent; }
+.fc-ph { display: block; width: var(--fs); height: var(--fs); background: var(--accent-soft) center 0 / cover no-repeat; opacity: .5; transition: opacity .2s; }
+.fc-ph.on { opacity: 1; }
+.fc-n { margin-top: .25rem; font-size: .78rem; font-weight: 600; overflow-wrap: anywhere; }
+.fc-y { font-size: .74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fc-r { font-size: .72rem; color: var(--muted); font-style: italic; }
+.fc-t:hover .fc-n, .fc-t:focus-visible .fc-n { text-decoration: underline; }
+@media (max-width: 520px) { .fc { --fs: 76px; } .fc-faces { gap: .6rem .45rem; } }

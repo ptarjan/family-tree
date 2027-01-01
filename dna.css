@@ -1,0 +1,28 @@
+/* DNA relatives (#viz=dna, dna.js): a block per family line the reader can see, bars on a log axis, dots for matches placed on a line, a card per line. */
+.dn { --dn-ink: #8a929c; --dn-b1: #c0392b; --dn-b2: #2a6fb0; --dn-b3: #2e8b57; max-width: 62rem; }
+:root[data-theme=dark] .dn { --dn-ink: #7b838d; --dn-b1: #ff6b5a; --dn-b2: #6aa9e8; --dn-b3: #5fc58a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .dn { --dn-ink: #7b838d; --dn-b1: #ff6b5a; --dn-b2: #6aa9e8; --dn-b3: #5fc58a; } }
+.dn .note { max-width: 46rem; color: var(--muted); font-size: .95rem; }
+.dn svg { display: block; overflow: visible; touch-action: manipulation; }
+.dn-t { fill: var(--muted); font-size: 11px; }
+.dn-bar { fill: var(--dn-ink); fill-opacity: .55; cursor: pointer; } .dn-bar.sel { fill-opacity: 1; }
+.dn-n { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.dn-ax { stroke: var(--muted); stroke-width: 1; }
+.dn-d { fill: var(--dn-ink); fill-opacity: .5; cursor: pointer; }
+.dn-d.b1 { fill: var(--dn-b1); fill-opacity: 1; } .dn-d.b2 { fill: var(--dn-b2); fill-opacity: 1; } .dn-d.b3 { fill: var(--dn-b3); fill-opacity: 1; }
+.dn-d.sel { stroke: var(--ink); stroke-width: 1.5; fill-opacity: 1; }
+.dn-lab { font-size: 11px; } .dn-lab.b1 { fill: var(--dn-b1); } .dn-lab.b2 { fill: var(--dn-b2); } .dn-lab.b3 { fill: var(--dn-b3); }
+.dn-pick { min-height: 3.2em; font-size: .95rem; }
+
+.dn-side { margin: 1.6rem 0 2rem; } .dn-side h2 { font-size: 1.15rem; margin: 0 0 .3rem; }
+.dn-lines { list-style: none; padding: 0; margin: .6rem 0 0; max-width: 46rem; display: grid; gap: .6rem; }
+.dn-line { border: 1px solid color-mix(in srgb, var(--muted) 40%, transparent); border-radius: .5rem; padding: .55rem .75rem; }
+.dn-line.yes { border-left: 4px solid var(--dn-b3); }
+.dn-line p { margin: .35rem 0 0; font-size: .95rem; }
+.dn-lh { display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; }
+.dn-ln { font-weight: 600; flex: 1 1 14rem; } .dn-yrs { color: var(--muted); font-weight: 400; }
+.dn-st { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.dn-line.yes .dn-st { color: var(--dn-b3); font-weight: 600; }
+.dn-sw { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; background: var(--dn-ink); }
+.dn-sw.b1 { background: var(--dn-b1); } .dn-sw.b2 { background: var(--dn-b2); } .dn-sw.b3 { background: var(--dn-b3); }
+.dn-d.tied { stroke: var(--ink); stroke-width: 1.5; }
