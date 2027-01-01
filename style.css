@@ -33,6 +33,7 @@ header .home { font-weight: 650; color: var(--accent); text-decoration: none; wh
 html:not(.touch) #hits a:hover, #hits a.on { background: var(--accent-soft); }
 .grow { flex: 1; }
 html { overflow-anchor: none; scrollbar-gutter: stable; }
+#page { min-height: 100vh; } /* never shorter than a screen, so the browser does not pull the page up under gliding boxes while a person's page loads */
 #sharemsg { margin-left: .9rem; }
 .foot { text-align: center; padding: 2rem 1rem 1.5rem; }
 #lock { border: 0; background: none; padding: 0; color: var(--muted); font-size: .8rem; text-decoration: underline; }
@@ -98,7 +99,7 @@ svg.lines path { fill: none; stroke: var(--conn); stroke-width: 1.4; }
 .box { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px;
   padding: .3rem .5rem; background: var(--box); border: 1px solid var(--boxline); border-radius: 8px; color: var(--ink);
   text-decoration: none; overflow-wrap: anywhere; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.2;
-  box-shadow: 0 1px 2px rgba(60, 40, 10, .08); transition: transform .35s ease, opacity .3s ease, box-shadow .2s; -webkit-user-drag: none; }
+  box-shadow: 0 1px 2px rgba(60, 40, 10, .08); transition: transform .35s ease, height .35s ease, opacity .3s ease, box-shadow .2s; -webkit-user-drag: none; }
 html:not(.touch) a.box:hover { box-shadow: 0 2px 8px rgba(60, 40, 10, .18); border-color: var(--accent); }
 .box.anc, html:not(.touch) a.box.anc:hover { box-shadow: inset 4px 0 0 var(--accent), 0 1px 2px rgba(60, 40, 10, .08); }
 a.anc:not(.box)::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
@@ -276,7 +277,8 @@ header .homebtn { color: var(--onaccent); background: var(--accent); border-radi
 .path .pl { color: var(--muted); }
 .path a { color: var(--accent); text-decoration: none; padding: .1rem .15rem; }
 .path .dir { color: var(--muted); font-size: .85em; padding: .2rem .1rem; cursor: default; white-space: nowrap; }
-/* how sure a parent link is, by its line; the "?" marks the least sure one */
+#path .dir { opacity: .7; }
+/* how sure a parent link is, by its line (in the folded evidence part); the "?" marks the least sure one */
 .path button.dir { font-family: inherit; line-height: inherit; border: 0; background: none; cursor: pointer; }
 .path .solid::before, .path .dashed::before, .path .dotted::before { content: ""; display: inline-block; width: 22px; margin-right: 2px; vertical-align: .28em; border-top: 2px solid var(--ink); }
 .path .dashed::before { border: 0; height: 2px; background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 8px); }

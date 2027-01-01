@@ -292,53 +292,50 @@ const SURE = [0, ["solid", "an original record says so"], ["solid", "records say
 const LOOKS = { solid: "sure", dashed: "likely", dotted: "no record yet", wavy: "records disagree" };
 const WEAK = '<span class="weak" aria-hidden="true">?</span>';
 let pathOpen = null; // the person whose collapsed path the reader expanded
-function drawPath(id) {
+// the way home and what its two drawings share: p the people from home to this one, link a person's name, step which way a step moves
+function wayHome(id) {
   // the route of the tie the label names ("Your 2x great-uncle" goes up to the shared ancestor and down, never
   // through a marriage that happens to be as short); the plain shortest chain only when no named tie is found
-  const k = homeId() && homeId() !== id ? kin(homeId(), id) : null;
-  const el = $("#path"), p = k ? k.path : pathFromHome(id);
+  const k = homeId() && homeId() !== id ? kin(homeId(), id) : null, p = k ? k.path : pathFromHome(id), I = state.idx;
+  if (!p) return null;
+  const link = (x, i) => i === p.length - 1 ? "<b>" + esc(first(I[x].n)) + "</b>"
+    : '<a href="#p=' + x + '" title="' + esc(I[x].n) + '">' + esc(first(I[x].n)) + "</a>";
+  // each step's arrow says which way it moves in the tree: up to a parent, down to a child, across to a spouse
+  const step = (a, b) => (I[a].fa === b || I[a].mo === b || Kin.linkKind(I, a, b)) ? ["↑", "up to a parent"]
+    : I[a].fams.some((f) => f[1].includes(b)) || Kin.linkKind(I, b, a) ? ["↓", "down to a child"]
+    : ["↔", "across to a " + ({ [Kin.PARTNER]: "partner", [Kin.FORMER]: "former spouse" }[Kin.type(I, a, b)] || "spouse")];
+  const arrow = (i) => { const [g, t] = step(p[i], p[i + 1]); return ' <span class="dir" title="' + t + '" aria-label="' + t + '">' + g + "</span> "; };
+  return { p, link, step, arrow };
+}
+function drawPath(id) {
+  const el = $("#path"), way = wayHome(id);
   if (!el) return;
-  el.hidden = !p;
-  if (!p) { el.innerHTML = ""; return; }
+  el.hidden = !way;
+  if (!way) { el.innerHTML = ""; return; }
+  const { p, link, arrow } = way;
   // who this person is to the reader (the master's home person, or the person the share link was made for); the
   // path below it still shows the chain of links, and "Your relative" stands in when no plain term fits
   const rel = kinSentence(homeId(), id, true) || "Your relative";
   el.setAttribute("aria-label", rel);
-  const link = (x, i) => i === p.length - 1 ? "<b>" + esc(first(state.idx[x].n)) + "</b>"
-    : '<a href="#p=' + x + '" title="' + esc(state.idx[x].n) + '">' + esc(first(state.idx[x].n)) + "</a>";
-  // each step's arrow says which way it moves in the tree: up to a parent, down to a child, across to a spouse
-  const I = state.idx, step = (a, b) => (I[a].fa === b || I[a].mo === b || Kin.linkKind(I, a, b)) ? ["↑", "up to a parent"]
-    : I[a].fams.some((f) => f[1].includes(b)) || Kin.linkKind(I, b, a) ? ["↓", "down to a child"]
-    : ["↔", "across to a " + ({ [Kin.PARTNER]: "partner", [Kin.FORMER]: "former spouse" }[Kin.type(I, a, b)] || "spouse")];
-  const sure = Kin.sure(I, p), least = sure.tied ? "one of the least sure links here" : "the least sure link here";
-  // a parent link is a button drawn as a line, solid to dotted by how sure it is; the least sure one carries the mark
-  const sep = (i) => {
-    const [g, t] = step(p[i], p[i + 1]), s = SURE[sure.steps[i]], w = i === sure.weak;
-    return s ? ' <button type="button" class="dir ' + s[0] + '" data-i="' + i + '" aria-label="' + t + ": " + s[1] + (w ? "; " + least : "") + '">' + g + (w ? WEAK : "") + "</button> "
-      : ' <span class="dir" title="' + t + '" aria-label="' + t + '">' + g + "</span> ";
-  };
-  const looks = Object.keys(LOOKS).filter((l) => sure.steps.some((s) => s && SURE[s][0] === l));
-  const key = sure.weak < 0 ? "" : [...looks.map((l) => '<span class="dir ' + l + '"></span> ' + LOOKS[l]), ...(looks.length > 1 ? [WEAK + " least sure"] : [])].map((x) => "<span>" + x + "</span>").join(" ");
-  const draw = (html) => { el.innerHTML = "<div>" + html + '</div><div class="key" role="status">' + key + "</div>"; };
   // a long way home shows every step that fits on one line; when it doesn't fit, the two ends and a tap-to-open "…" for the hidden middle
   const build = (head, tail) => {
     let html = "";
     for (let i = 0; i < p.length; i++) {
-      if (head + tail < p.length && i === head) { const w = sure.weak >= head && sure.weak < p.length - tail - 1; html += '<button type="button" class="more" title="Show the whole way' + (w ? ", with " + least : "") + '">…' + (w ? WEAK : "") + "</button>" + sep(p.length - tail - 1); i = p.length - tail - 1; continue; }
-      html += link(p[i], i) + (i < p.length - 1 ? sep(i) : "");
+      if (head + tail < p.length && i === head) { html += '<button type="button" class="more" title="Show the whole way">…</button>' + arrow(p.length - tail - 1); i = p.length - tail - 1; continue; }
+      html += link(p[i], i) + (i < p.length - 1 ? arrow(i) : "");
     }
     return '<span class="pl">' + esc(rel) + ':</span> ' + html;
   };
-  draw(build(p.length, 0));
+  el.innerHTML = build(p.length, 0);
   if (p.length > 6 && pathOpen !== id) {
-    const line = parseFloat(getComputedStyle(el).lineHeight) || 24, fits = (rows) => el.firstChild.scrollHeight <= line * (rows + 0.5);
+    const line = parseFloat(getComputedStyle(el).lineHeight) || 24, fits = (rows) => el.scrollHeight <= line * (rows + 0.5);
     // drop middle steps one at a time (alternating sides) until it fits in `rows` lines; never fewer than two at each end
     const shrink = (rows) => {
       let head = p.length - Math.floor(p.length / 2), tail = Math.floor(p.length / 2);
-      draw(build(p.length, 0));
+      el.innerHTML = build(p.length, 0);
       while (!fits(rows) && head + tail > 4) {
         if (head > tail) head--; else tail--;
-        draw(build(Math.max(2, head), Math.max(2, tail)));
+        el.innerHTML = build(Math.max(2, head), Math.max(2, tail));
       }
     };
     // one line when the shortest form fits; on a narrow screen where it wraps anyway, fill both lines with names
@@ -347,11 +344,29 @@ function drawPath(id) {
   }
   const b = el.querySelector("button.more");
   if (b) b.addEventListener("click", () => { pathOpen = id; drawPath(id); });
+}
+// How sure each parent link on the way home is: the same names with graded lines, for the folded evidence part of the page (arrange in
+// person.js). It stays off the top of the page: the owner found it clutter there (2027-01-01). Null when no step is a parent by birth.
+function sureLine(id) {
+  const way = wayHome(id), I = state.idx, sure = way && Kin.sure(I, way.p);
+  if (!sure || !sure.steps.some(Boolean)) return null;
+  const { p, link, step, arrow } = way, least = sure.tied ? "one of the least sure links here" : "the least sure link here";
+  // a parent link is a button drawn as a line, solid to dotted by how sure it is; the least sure one carries the mark
+  const sep = (i) => {
+    const [g, t] = step(p[i], p[i + 1]), s = SURE[sure.steps[i]], w = i === sure.weak;
+    return s ? ' <button type="button" class="dir ' + s[0] + '" data-i="' + i + '" aria-label="' + t + ": " + s[1] + (w ? "; " + least : "") + '">' + g + (w ? WEAK : "") + "</button> " : arrow(i);
+  };
+  const looks = Object.keys(LOOKS).filter((l) => sure.steps.some((s) => s && SURE[s][0] === l));
+  const key = sure.weak < 0 ? "" : [...looks.map((l) => '<span class="dir ' + l + '"></span> ' + LOOKS[l]), ...(looks.length > 1 ? [WEAK + " least sure"] : [])].map((x) => "<span>" + x + "</span>").join(" ");
+  const el = document.createElement("div");
+  el.className = "path sureline";
+  el.innerHTML = "<div>" + p.map((x, i) => link(x, i) + (i < p.length - 1 ? sep(i) : "")).join("") + '</div><div class="key" role="status">' + key + "</div>";
   const say = el.querySelector(".key");
   for (const d of el.querySelectorAll("button.dir")) d.addEventListener("click", () => {
     const i = +d.dataset.i, [c, a] = I[p[i]].fa === p[i + 1] || I[p[i]].mo === p[i + 1] ? [p[i], p[i + 1]] : [p[i + 1], p[i]];
     say.textContent = first(I[a].n) + ", " + Kin.parentWord(0, I[a].x) + " of " + first(I[c].n) + ": " + SURE[sure.steps[i]][1] + (i === sure.weak ? " (" + least + ")" : "") + ".";
   });
+  return el;
 }
 // The zoomed-out chart is as tall as its tree at this scale, but never taller than state.zcap (about three quarters of the screen, so the buttons
 // below stay in sight): a taller tree scrolls inside it, up and down as well as sideways.

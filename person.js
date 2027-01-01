@@ -211,6 +211,8 @@ function arrange(pageEl) {
   };
   const n = pageEl.querySelectorAll('[id^="src-"]').length;
   fold("Evidence by question", "Evidence by question", "evidence", (e) => isH(e, "Sources") || e.tagName === "SECTION");
+  const ev = pageEl.querySelector('details.fold[data-name="evidence"]'), line = ev && sureLine(current);
+  if (line) ev.firstChild.after(line);
   fold("Sources", "Sources (" + n + ")", "sources", (e) => e.tagName === "H2" || e.tagName === "SECTION");
   // story | photos, then the rest of the reading part under the story
   const photos = pageEl.querySelector(":scope > section.gallery:not(.recs)"), start = kids().find((e) => e.tagName === "H2");

@@ -3,11 +3,11 @@
 // is a new worker, which fetches the new shell; older shell caches go once it is whole.
 // Only same-origin GETs are handled; everything cached here is a file the site already serves, still encrypted.
 "use strict";
-const VERSION = "2fd9a96f72";
+const VERSION = "e8185cf1a4";
 const SHELL_FILES = [
-  "app.js?v=536a62f924",
+  "app.js?v=1742a8f2cb",
   "ask.js?v=97238435de",
-  "chart.js?v=3a355dd9b9",
+  "chart.js?v=a151db3133",
   "charts-menu.css?v=03bef17d62",
   "charts-menu.js?v=b11e45b6b3",
   "decades.css?v=8d6f5a9a09",
@@ -48,20 +48,20 @@ const SHELL_FILES = [
   "notes.js?v=4f7c14bfa1",
   "offline.js?v=f9d934cb48",
   "panzoom.js?v=44299ab410",
-  "person.js?v=d53e638f7c",
+  "person.js?v=4fe8d23fdc",
   "progress.css?v=00bfc28812",
   "progress.js?v=8cdd33b529",
   "provinces.js?v=2e184371ec",
   "slope.css?v=8303730ee8",
   "slope.js?v=1a2afdd56e",
-  "style.css?v=b2fc5a8421",
+  "style.css?v=9026ece0bc",
   "surname-river.css?v=f5cc6807e4",
   "surname-river.js?v=2daaa56c27",
   "theme.js?v=d4062e2704",
   "timeline-history.js?v=6e00cb5f2b",
   "timeline.css?v=d760efe176",
   "timeline.js?v=920b74c1a2",
-  "tree.js?v=21c0598da5",
+  "tree.js?v=d547c76d3c",
   "unlock.js?v=bafebe4fd1",
   "viz_catalog.js?v=d17cade351",
   "viz_kit.js?v=c6a72b9c04",

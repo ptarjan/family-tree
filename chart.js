@@ -473,7 +473,7 @@
       const isAnc = !!(it.id && opt.anc && opt.anc.has(it.id));
       el.className = "box " + (cp ? "cp " : "") + it.cls + (it.id && idx[it.id].s ? " st" : "") + (it.more && !cp ? " mr" : "") + (isAnc ? " anc" : "");
       if (isAnc) el.title = opt.ancLabel || "Direct ancestor"; else el.removeAttribute("title");
-      el.style.width = (it.w || L.W) + "px"; el.style.height = it.h + "px";
+      el.style.width = (it.w || L.W) + "px"; el.style.height = it.h + "px"; el._h = it.h;
       if (it.act) el.dataset.act = it.act;
       el.innerHTML = cp ? cpHTML(idx, it) : boxHTML(idx, it);
       el._cx = it.x - (it.w || L.W) / 2 + off; el._cy = it.y;
@@ -508,28 +508,30 @@
     const r = root.getBoundingClientRect(), z = parseFloat(root.querySelector(".stage").style.zoom) || 1;
     return { x: r.left - root.scrollLeft, y: r.top - root.scrollTop - root._top * z, z, l: r.left, r: r.right };
   }
-  // where every box is on the screen right now, part way through a glide included: [[element, x, y]]. Take it before anything
+  // where every box is on the screen right now, and how tall, part way through a glide included: [[element, x, y, height]]. Take it before anything
   // on the page moves; after the redraw (and its zoom and scroll) give it to glide().
   function seen() {
     if (!root || !root.isConnected || root._top == null) return [];
     const o = origin();
     return [...els.values()].map((el) => {
-      const m = new DOMMatrix(getComputedStyle(el).transform);
-      return [el, o.x + m.e * o.z, o.y + m.f * o.z];
+      const s = getComputedStyle(el), m = new DOMMatrix(s.transform);
+      return [el, o.x + m.e * o.z, o.y + m.f * o.z, parseFloat(s.height) * o.z];
     });
   }
-  // every box that stays starts from where it was seen and glides to its new place; a box that goes fades out where it was
+  // every box that stays starts from where it was seen and glides to its new place; a box that goes fades out where it was.
+  // Its height glides with it (a row is as tall as its longest label, so most boxes change): set at once, the words jump first and move after.
   function glide(before) {
     if (!before.length || !root.isConnected) return;
     const o = origin(), kept = new Set(els.values()), z = o.z;
-    for (const [el, x, y] of before) {
+    for (const [el, x, y, h] of before) {
       const stays = kept.has(el);
       if (!stays && (x > o.r || x + el.offsetWidth * z < o.l)) { el.remove(); continue; } // off the side: nothing to fade
       el.style.transition = stays ? "none" : "opacity .3s ease";
       put(el, (x - o.x) / z, (y - o.y) / z);
+      if (stays) el.style.height = h / z + "px";
     }
     void root.offsetWidth;
-    for (const [el] of before) if (kept.has(el)) { el.style.transition = ""; put(el, el._cx, el._cy); }
+    for (const [el] of before) if (kept.has(el)) { el.style.transition = ""; put(el, el._cx, el._cy); el.style.height = el._h + "px"; }
   }
 
   // While boxes glide, a finger aimed at one can land just beside it: the box within 24 px

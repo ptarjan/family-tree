@@ -50,10 +50,11 @@ async function render(seen = FamilyChart.seen()) {
   const pageEl = $("#page");
   if (moved) pageEl.innerHTML = '<p class="note">Opening ' + esc(state.idx[id].n) + "…</p>"; // before the chart: a shorter page can move the scroll
   drawPath(id);
+  // a reader further down goes up to the chart at once, before the boxes are placed: a page still scrolling while they glide bends every box's way
+  const chartTop = $("#chart").getBoundingClientRect().top + window.scrollY - 60;
+  if (moved && window.scrollY > chartTop) window.scrollTo({ top: Math.max(0, chartTop), behavior: "instant" });
   drawChart(seen);
   document.title = state.idx[id].n + " - Family tree";
-  const chartTop = $("#chart").getBoundingClientRect().top + window.scrollY - 60;
-  if (moved && window.scrollY > chartTop) window.scrollTo({ top: Math.max(0, chartTop), behavior: "smooth" });
   try {
     const p = await personPage(id);
     if (current !== id) return;
