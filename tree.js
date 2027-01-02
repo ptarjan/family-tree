@@ -43,12 +43,11 @@ function openFit(btn) {
   if (fit || !current || !window.Panzoom) return;
   const el = document.createElement("div");
   el.id = "fitview"; el.className = "fitview"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Whole family tree");
-  el.innerHTML = '<div class="fithead"><strong>Whole tree</strong><span class="hint">Pinch to zoom, drag to move, tap anyone to see who they are</span>' +
+  el.innerHTML = '<div class="fithead"><strong>Whole tree</strong><span class="hint">Pinch to zoom, drag to move, tap anyone to see who they are</span><span class="fitkey"></span>' +
     '<span class="grow"></span><button type="button" id="fitfit">Fit</button><button type="button" id="fitclose">Close</button></div>' +
     '<div class="fitbody" id="fitbody"><div class="fitpan" id="fitchart" aria-label="Family chart, whole tree"></div></div>';
   document.body.appendChild(el); // a child of <body>: nothing between it and the viewport to bend position: fixed
   const y = window.scrollY;
-  document.body.style.top = -y + "px"; // body is position: fixed while open (style.css): the page stays exactly where it was, and iOS cannot scroll it
   document.documentElement.classList.add("fit-open");
   const ac = new AbortController(), chart = $("#fitchart");
   fit = { el, body: $("#fitbody"), chart, id: current, y, btn, ac, pz: null, w: 1, h: 1, bx: 0, by: 0, size: "" };
@@ -83,7 +82,7 @@ function pickFit(href) {
   for (const b of fit.chart.querySelectorAll('.box[href="#p=' + id + '"]')) b.classList.add("picked");
   const el = document.createElement("div"), home = homeId(), tie = id === home ? "" : kinSentence(home, id, true) || "";
   el.className = "fitcard"; el.setAttribute("role", "status");
-  el.innerHTML = "<div><strong>" + esc(c.n) + '</strong><span class="d">' + esc([Viz.sayDates(c.d), c.pl].filter(Boolean).join(" · ")) + "</span>" + (tie ? '<span class="d">' + esc(tie) + "</span>" : "") +
+  el.innerHTML = "<div><strong>" + esc(c.n) + '</strong><span class="d">' + esc([Viz.sayDates(c.d), c.pl].filter(Boolean).join(" · ")) + "</span>" + (tie ? '<span class="d">' + esc(tie) + "</span>" : "") + weakTies(id) +
     '</div><button type="button">Open page</button>';
   el.querySelector("button").addEventListener("click", () => { closeFit(); location.hash = "#p=" + id; });
   fit.body.appendChild(el);
@@ -107,7 +106,8 @@ function drawFit() {
   const c = fit.chart;
   c.style.width = "1px"; c.style.height = "1px"; // the engine makes the stage as wide as the tree when its container is narrower than that
   // the tree is laid out for the screen it is shown on (chart.js compactFit): the box width that makes it biggest
-  window.FamilyChart.draw(c, state.idx, fit.id, { up: 40, sibs: true, compact: { w: fit.body.clientWidth, h: fit.body.clientHeight }, anc: ancestorSet(fit.id), ancLabel: ancLabel() });
+  window.FamilyChart.draw(c, state.idx, fit.id, { up: 40, sibs: true, compact: { w: fit.body.clientWidth, h: fit.body.clientHeight }, anc: ancestorSet(fit.id), ancLabel: ancLabel(), sure: true });
+  fitKey();
   const stage = c.querySelector(".stage");
   // the tree is the boxes' bounding box (the stage itself has blank room round a narrow tree), a little padded for the arrows
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -172,7 +172,6 @@ function closeFit() {
   if (f.pz) f.pz.destroy();
   f.el.remove();
   document.documentElement.classList.remove("fit-open");
-  document.body.style.top = "";
   window.scrollTo({ top: f.y, left: 0, behavior: "instant" }); // the page back where it was
   if (current) drawChart([]); // the chart engine drew into the view: the inline chart is drawn again, where it was
   if (f.btn && f.btn.isConnected) f.btn.focus({ preventScroll: true });
@@ -286,13 +285,25 @@ function pathFromHome(id) {
   for (let x = id; x; x = prev.get(x)) out.unshift(x);
   return out;
 }
-// how sure a parent link is, by its line: [look, words when tapped], numbered as Kin.sure numbers them; and the key's word for each look
-const SURE = [0, ["solid", "an original record says so"], ["solid", "records say so"], ["dashed", "likely, but not certain"], ["dotted", "the family’s word, no record found yet"],
-  ["wavy", "records disagree"], ["dotted", "only the tree says so, no record found yet"]];
-const LOOKS = { solid: "sure", dashed: "likely", dotted: "no record yet", wavy: "records disagree" };
-const WEAK = '<span class="weak" aria-hidden="true">?</span>';
+// "Whole tree" draws its lines by how sure each parent link is (chart.js): the key's word for each look, and what a weak link says
+// on the card of the person tapped, numbered as Kin.sure numbers them
+const LOOKS = [["", "sure"], ["dashed", "likely"], ["dotted", "not confirmed yet"], ["wavy", "records disagree"]];
+const WEAK_TIES = { 3: "likely, but not certain", 4: "the family’s word, not confirmed yet", 5: "records disagree", 6: "in the tree, not confirmed yet" };
+// only the looks on this chart, and no key when every link is sure
+function fitKey() {
+  const on = fit.chart.looks || [], d = "M1 4H27";
+  fit.el.querySelector(".fitkey").innerHTML = !on.length ? "" : LOOKS.filter(([l]) => !l || on.includes(l)).map(([l, word]) =>
+    '<span><svg width="28" height="8" aria-hidden="true"><path class="' + l + '" d="' + (l === "wavy" ? FamilyChart.wavy(d) : d) + '"></path></svg> ' + word + "</span>").join("");
+}
+// the weak links up from this person to the parents drawn on the chart
+function weakTies(id) {
+  return Kin.household(state.idx, id).map(([p]) => {
+    const word = fit.chart.ids && fit.chart.ids.has(p) && WEAK_TIES[Kin.sure(state.idx, id, p)];
+    return word ? '<span class="d">Link to ' + Kin.parentWord(0, state.idx[p].x) + ": " + word + "</span>" : "";
+  }).join("");
+}
 let pathOpen = null; // the person whose collapsed path the reader expanded
-// the way home and what its two drawings share: p the people from home to this one, link a person's name, step which way a step moves
+// the way home: p the people from home to this one, link a person's name, arrow which way a step moves
 function wayHome(id) {
   // the route of the tie the label names ("Your 2x great-uncle" goes up to the shared ancestor and down, never
   // through a marriage that happens to be as short); the plain shortest chain only when no named tie is found
@@ -305,7 +316,7 @@ function wayHome(id) {
     : I[a].fams.some((f) => f[1].includes(b)) || Kin.linkKind(I, b, a) ? ["↓", "down to a child"]
     : ["↔", "across to a " + ({ [Kin.PARTNER]: "partner", [Kin.FORMER]: "former spouse" }[Kin.type(I, a, b)] || "spouse")];
   const arrow = (i) => { const [g, t] = step(p[i], p[i + 1]); return ' <span class="dir" title="' + t + '" aria-label="' + t + '">' + g + "</span> "; };
-  return { p, link, step, arrow };
+  return { p, link, arrow };
 }
 function drawPath(id) {
   const el = $("#path"), way = wayHome(id);
@@ -344,29 +355,6 @@ function drawPath(id) {
   }
   const b = el.querySelector("button.more");
   if (b) b.addEventListener("click", () => { pathOpen = id; drawPath(id); });
-}
-// How sure each parent link on the way home is: the same names with graded lines, for the folded evidence part of the page (arrange in
-// person.js). It stays off the top of the page: the owner found it clutter there (2027-01-01). Null when no step is a parent by birth.
-function sureLine(id) {
-  const way = wayHome(id), I = state.idx, sure = way && Kin.sure(I, way.p);
-  if (!sure || !sure.steps.some(Boolean)) return null;
-  const { p, link, step, arrow } = way, least = sure.tied ? "one of the least sure links here" : "the least sure link here";
-  // a parent link is a button drawn as a line, solid to dotted by how sure it is; the least sure one carries the mark
-  const sep = (i) => {
-    const [g, t] = step(p[i], p[i + 1]), s = SURE[sure.steps[i]], w = i === sure.weak;
-    return s ? ' <button type="button" class="dir ' + s[0] + '" data-i="' + i + '" aria-label="' + t + ": " + s[1] + (w ? "; " + least : "") + '">' + g + (w ? WEAK : "") + "</button> " : arrow(i);
-  };
-  const looks = Object.keys(LOOKS).filter((l) => sure.steps.some((s) => s && SURE[s][0] === l));
-  const key = sure.weak < 0 ? "" : [...looks.map((l) => '<span class="dir ' + l + '"></span> ' + LOOKS[l]), ...(looks.length > 1 ? [WEAK + " least sure"] : [])].map((x) => "<span>" + x + "</span>").join(" ");
-  const el = document.createElement("div");
-  el.className = "path sureline";
-  el.innerHTML = "<div>" + p.map((x, i) => link(x, i) + (i < p.length - 1 ? sep(i) : "")).join("") + '</div><div class="key" role="status">' + key + "</div>";
-  const say = el.querySelector(".key");
-  for (const d of el.querySelectorAll("button.dir")) d.addEventListener("click", () => {
-    const i = +d.dataset.i, [c, a] = I[p[i]].fa === p[i + 1] || I[p[i]].mo === p[i + 1] ? [p[i], p[i + 1]] : [p[i + 1], p[i]];
-    say.textContent = first(I[a].n) + ", " + Kin.parentWord(0, I[a].x) + " of " + first(I[c].n) + ": " + SURE[sure.steps[i]][1] + (i === sure.weak ? " (" + least + ")" : "") + ".";
-  });
-  return el;
 }
 // The zoomed-out chart is as tall as its tree at this scale, but never taller than state.zcap (about three quarters of the screen, so the buttons
 // below stay in sight): a taller tree scrolls inside it, up and down as well as sideways.

@@ -24,6 +24,32 @@
     };
   }
 
+  // "Whole tree" draws each parent link by how sure it is (opt.sure): the look for each of Kin.sure's numbers, "" = solid
+  const LOOK = ["", "", "", "dashed", "dotted", "wavy", "dotted"];
+  // the looks on one join of parents and children (ids; null = someone the reader cannot see): arm, each parent's side; trunk, what
+  // they share (the surer); kid, each child's own stub (weaker than the trunk only when that child's link is weaker than its siblings')
+  function grades(idx, parents, kids) {
+    const codes = kids.map((k) => parents.map((p) => (k && p ? Kin.sure(idx, k, p) : 0)));
+    const surest = (a) => Math.min(7, ...a.filter(Boolean)) % 7;
+    const arm = parents.map((p, i) => surest(codes.map((c) => c[i]))), trunk = surest(arm);
+    const kid = codes.map((c) => Math.max(trunk, ...c.filter((x, i) => x > arm[i])));
+    return { arm: arm.map((c) => LOOK[c]), trunk: LOOK[trunk], kid: kid.map((c) => LOOK[c]) };
+  }
+  const line = (lines, d, look) => lines.push(look ? [d, look] : d);
+  // SVG has no wavy stroke: the straight runs of a path (M, H, V) drawn again as small waves
+  function wavy(d) {
+    let x = 0, y = 0;
+    return d.replace(/([MHV])([^MHV]+)/g, (all, c, v) => {
+      const n = v.trim().split(/\s+/).map(Number);
+      if (c === "M") { [x, y] = n; return all; }
+      const len = n[0] - (c === "H" ? x : y), k = Math.max(1, Math.round(Math.abs(len) / 5)), step = len / k;
+      if (c === "H") x = n[0]; else y = n[0];
+      let out = "";
+      for (let i = 0; len && i < k; i++) { const a = i % 2 ? 4 : -4; out += c === "H" ? "q" + step / 2 + " " + a + " " + step + " 0" : "q" + a + " " + step / 2 + " 0 " + step; }
+      return out;
+    });
+  }
+
   // idx: {id: {n, d, pl, s, x, fa, mo, fams: [[spouse, [kids], couple type?]]}}; "?" = a relative the reader cannot see, "" = unknown
   // hOf(row) = that row's height (the tallest box in it, measured by draw)
   function layout(idx, F, opt, hOf) {
@@ -41,19 +67,31 @@
       return it;
     };
     const mid = (it) => it.y + it.h / 2;
-    const drop = (fromX, fromY, kids, toY) => { // elbow lines from a couple (or a parent) to children
-      const bar = toY - GY / 2;
-      const xs = kids.map((k) => k.x);
-      let d = "M" + fromX + " " + fromY + "V" + bar;
-      d += "M" + Math.min(fromX, ...xs) + " " + bar + "H" + Math.max(fromX, ...xs);
-      for (const x of xs) d += "M" + x + " " + bar + "V" + toY;
-      lines.push(d);
+    // elbow lines from a couple (or a parent) to children; from.d is the couple's own line. With opt.sure each parent's side of the
+    // join carries that parent's look: where the two differ, each runs down beside the other to the children's bar
+    const drop = (from, kids, toY) => {
+      const bar = toY - GY / 2, xs = kids.map((k) => k.x), x = from.x;
+      const span = "M" + Math.min(x, ...xs) + " " + bar + "H" + Math.max(x, ...xs), stub = (at) => "M" + at + " " + bar + "V" + toY;
+      if (!opt.sure) { if (from.d) lines.push(from.d); lines.push("M" + x + " " + from.y + "V" + bar + span + xs.map(stub).join("")); return; }
+      const g = grades(idx, from.of.map((p) => p.id), kids.map((k) => k.id));
+      if (g.arm.every((a) => a === g.arm[0])) {
+        if (from.d) line(lines, from.d, g.trunk);
+        line(lines, "M" + x + " " + from.y + "V" + bar, g.trunk);
+      } else {
+        from.of.forEach((p, i) => {
+          const side = p.x < x ? -1 : 1, sx = x + 3 * side;
+          const start = from.up ? "M" + p.x + " " + p.y + "V" + from.y : "M" + (p.x - side * W / 2) + " " + from.y;
+          line(lines, start + "H" + sx + "V" + bar + "H" + x, g.arm[i]);
+        });
+      }
+      line(lines, span, g.trunk);
+      xs.forEach((at, j) => line(lines, stub(at), g.kid[j]));
     };
-    const couple = (a, b, up) => { // a line joining two partners at mid height (or over the top when apart)
+    const couple = (a, b, up) => { // the line joining two partners at mid height (or over the top when apart), and where children hang from it
       const [l, r] = a.x < b.x ? [a, b] : [b, a];
-      if (!up) { lines.push("M" + (l.x + W / 2) + " " + mid(l) + "H" + (r.x - W / 2)); return [(l.x + r.x) / 2, mid(l)]; }
-      lines.push("M" + l.x + " " + l.y + "v-8H" + r.x + "v8");
-      return [(l.x + r.x) / 2, l.y - 8];
+      const y = up ? l.y - 8 : mid(l);
+      const d = up ? "M" + l.x + " " + l.y + "V" + y + "H" + r.x + "V" + l.y : "M" + (l.x + W / 2) + " " + y + "H" + (r.x - W / 2);
+      return { x: (l.x + r.x) / 2, y, d, up, of: [a, b] };
     };
     const { relUp, relSib, relKid } = labels(idx, F);
     const housed = (id) => (vis(id) ? Kin.household(idx, id) : []); // [[parent, kind]]: an adoptive parent stands in for one the tree lacks, and says so
@@ -74,10 +112,10 @@
         x += ws[i];
         const b = add(vis(p) ? p : null, bx, -(k + 1), vis(p) ? "" : "faint", relUp(hs[i][1], p));
         const from = placeUp(p, k + 1, bx);
-        if (from) drop(from[0], from[1], [b], b.y);
+        if (from) drop(from, [b], b.y);
         return b;
       });
-      return boxes.length === 2 ? couple(boxes[0], boxes[1]) : [boxes[0].x, boxes[0].y + boxes[0].h];
+      return boxes.length === 2 ? couple(boxes[0], boxes[1]) : { x: boxes[0].x, y: boxes[0].y + boxes[0].h, of: boxes };
     };
 
     const f = idx[F];
@@ -101,24 +139,24 @@
     } else {
       sibs.forEach((s, i) => row.push(add(vis(s) ? s : null, (i - sibs.length) * S, 0, vis(s) ? "sib" : "faint sib", relSib(s))));
     }
-    if (from) drop(from[0], from[1], row, 0);
+    if (from) drop(from, row, 0);
     // children under each couple, families side by side
     let cursor = -Infinity;
     fams.forEach((fm, j) => {
       const kids = fm[1];
       if (!kids.length) return;
       const sb = spBoxes[j];
-      const join = sb ? couple(me, sb, Math.abs(sb.x) > S) : [0, me.h];
+      const join = sb ? couple(me, sb, Math.abs(sb.x) > S) : { x: 0, y: me.h, of: [me] };
       const shown = kids.filter((k) => vis(k));
       const hidden = kids.length - shown.length;
       const n = shown.length + (hidden ? 1 : 0);
-      const start = Math.max(cursor, join[0] - (n * S) / 2);
+      const start = Math.max(cursor, join.x - (n * S) / 2);
       const boxes = shown.map((k, i) => add(k, start + S / 2 + i * S, 1, "kid", relKid(k)));
       if (hidden) boxes.push(add(null, start + S / 2 + shown.length * S, 1, "faint kid", { label: hidden === 1 ? "a relative" : hidden + " relatives" }));
       cursor = start + n * S;
-      drop(join[0], join[1], boxes, Y(1));
+      drop(join, boxes, Y(1));
     });
-    spBoxes.forEach((sb, j) => { if (sb && !fams[j][1].length) couple(me, sb, Math.abs(sb.x) > S); });
+    spBoxes.forEach((sb, j) => { if (sb && !fams[j][1].length) lines.push(couple(me, sb, Math.abs(sb.x) > S).d); });
     // the up arrow: one rule for every box, a visible parent of that person is not drawn on this chart
     const drawn = new Set(items.map((i) => i.id).filter((x) => x));
     for (const it of items) it.more = !!it.id && parentsOf(it.id).some((p) => vis(p) && !drawn.has(p));
@@ -254,14 +292,18 @@
     };
     const root = build(F, 0, new Set());
     pack(root);
-    // elbow lines: the children's right edges and the parents' left edges meet on one bar in the gap between their columns
-    const link = (kids, parents, gx) => {
-      const bs = kids.concat(parents).map((i) => i.cy);
-      let d = "M" + gx + " " + Math.min(...bs) + "V" + Math.max(...bs);
-      for (const k of kids) d += "M" + (k.x + W / 2) + " " + k.cy + "H" + gx;
-      for (const p of parents) d += "M" + gx + " " + p.cy + "H" + (p.x - W / 2);
-      lines.push(d);
-      for (const k of kids) for (const p of parents) links.push([k.key, p.key]);
+    // elbow lines: the children's right edges and the parents' left edges meet on one bar in the gap between their columns. With
+    // opt.sure the bar between the two parents is theirs, each part from jy (where the children's side comes in) with its parent's look
+    const link = (kids, parents, gx, jy) => {
+      const ys = kids.concat(parents).map((i) => i.cy), top = Math.min(...ys), bot = Math.max(...ys);
+      const bar = (a, b) => "M" + gx + " " + a + "V" + b;
+      const kid = (k) => "M" + (k.x + W / 2) + " " + k.cy + "H" + gx, par = (p) => "H" + (p.x - W / 2);
+      if (!opt.sure) { lines.push(bar(top, bot) + kids.map(kid).join("") + parents.map((p) => "M" + gx + " " + p.cy + par(p)).join("")); return; }
+      const g = grades(idx, parents.map((p) => p.id), kids.map((k) => k.id));
+      const pys = parents.map((p) => p.cy), lo = Math.min(...pys), hi = Math.max(...pys), m = Math.max(lo, Math.min(hi, jy));
+      for (const [a, b] of [[top, lo], [hi, bot]]) if (b > a) line(lines, bar(a, b), g.trunk);
+      kids.forEach((k, j) => line(lines, kid(k), g.kid[j]));
+      parents.forEach((p, i) => line(lines, bar(m, p.cy) + par(p), g.arm[i]));
     };
     const walk = (n, cy) => {
       const it = add(n.id, n.k, cy, n.cls, n.rel);
@@ -311,11 +353,7 @@
       let at = Math.max(cursor, mid - total / 2);
       for (const k of kids) { k.y = at; k.cy = at + k.h / 2; at += k.h + CP_GB; }
       cursor = at;
-      const bs = couple.concat(kids).map((i) => i.cy);
-      let d = "M" + gx + " " + Math.min(...bs) + "V" + Math.max(...bs);
-      for (const c of couple) d += "M" + (c.x - W / 2) + " " + c.cy + "H" + gx;
-      for (const k of kids) d += "M" + (k.x + W / 2) + " " + k.cy + "H" + gx;
-      lines.push(d);
+      link(kids, couple, gx, mid);
       for (const k of kids) links.push([k.key, me.key]);
     });
     if (opt.relax !== false) relax(items.filter((i) => i.col > 0), opt.sweeps || 100);
@@ -332,7 +370,9 @@
       x += W + gap;
       for (const b of bars) {
         for (const p of b.it.ps) p.x = x;
-        link(col ? [b.it] : [me].concat(sbs), b.it.ps, from + b.lane * CP_LANE);
+        const below = col ? [b.it] : [me].concat(sbs);
+        link(below, b.it.ps, from + b.lane * CP_LANE, b.it.cy);
+        for (const k of below) for (const p of b.it.ps) links.push([k.key, p.key]);
       }
     });
     const drawn = new Set(items.map((i) => i.id).filter((x) => x));
@@ -382,21 +422,22 @@
     if (/^living/.test(d)) { const y = d.match(/\d{4}/); return y ? "b. " + y[0] : "living"; }
     return d;
   }
+  const relHTML = (it) => (it.rel ? '<span class="rl">' + escH(it.rel[0].toUpperCase() + it.rel.slice(1)) + "</span>" : ""); // "Partner", "Former wife"
+  const moreHTML = (it) => (it.more ? '<span class="up" aria-hidden="true"></span>' : "");
   function cpHTML(idx, it) {
     if (it.label) return '<span class="nm">' + escH(it.label) + "</span>";
-    if (!it.id) return '<span class="nm">a relative</span>';
+    if (!it.id) return '<span class="nm">a relative</span> ' + relHTML(it);
     const c = idx[it.id], yr = shortDates(c.d);
     return '<span class="nm">' + escH(c.n) + "</span>" + (yr ? ' <span class="yr">' + escH(yr) + "</span>" : "") +
-      (it.rel ? ' <span class="rl">' + escH(it.rel) + "</span>" : "");
+      " " + relHTML(it) + moreHTML(it);
   }
 
   function boxHTML(idx, it) {
     if (it.act || it.label) return '<span class="nm">' + escH(it.label) + "</span>";
-    const rl = it.rel ? '<span class="rl">' + escH(it.rel[0].toUpperCase() + it.rel.slice(1)) + "</span>" : ""; // "Partner", "Former wife"
-    if (!it.id) return '<span class="nm">a relative</span>' + rl;
+    if (!it.id) return '<span class="nm">a relative</span>' + relHTML(it);
     const c = idx[it.id];
     return '<span class="nm">' + escH(c.n) + '</span><span class="yr">' + escH(c.d) + "</span>" +
-      (c.pl ? '<span class="pl">' + escH(c.pl) + "</span>" : "") + rl + (it.more ? '<span class="up" aria-hidden="true"></span>' : "");
+      (c.pl ? '<span class="pl">' + escH(c.pl) + "</span>" : "") + relHTML(it) + moreHTML(it);
   }
 
   function draw(container, idx, F, opt) {
@@ -440,6 +481,9 @@
       L = plain(first());
     }
     container.classList.toggle("compact", cp);
+    // who is on the chart and which weak looks its lines have, for the "Whole tree" key and card
+    container.ids = new Set(L.items.map((i) => i.id));
+    container.looks = [...new Set(L.lines.filter(Array.isArray).map((l) => l[1]))];
     const svg = stage.querySelector("svg");
     const ys = L.items.map((i) => i.y);
     const top = Math.min(...ys) - 14, bottom = Math.max(...L.items.map((i) => i.y + i.h)) + 14;
@@ -494,7 +538,12 @@
     if (svg.dataset.key === key) return;
     svg.dataset.key = key;
     svg.innerHTML = "";
-    for (const d of L.lines) { const p = document.createElementNS(SVGNS, "path"); p.setAttribute("d", d); svg.appendChild(p); }
+    for (const l of L.lines) {
+      const [d, look] = [].concat(l), p = document.createElementNS(SVGNS, "path");
+      p.setAttribute("d", look === "wavy" ? wavy(d) : d);
+      if (look) p.setAttribute("class", look);
+      svg.appendChild(p);
+    }
     svg.style.transition = "none";
     svg.style.opacity = "0";
     void svg.getBoundingClientRect();
@@ -609,5 +658,5 @@
     });
   }
 
-  window.FamilyChart = { draw, seen, glide, compactLayout, compactFit };
+  window.FamilyChart = { draw, seen, glide, compactLayout, compactFit, wavy };
 })();

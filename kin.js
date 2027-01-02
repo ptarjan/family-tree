@@ -164,15 +164,8 @@
     return H + " " + term(k.r[0], k.r[1], from, to) + (k.ad ? " by adoption" : "") + end;
   }
 
-  // how sure each step of a path is: 1 and 2 a record says so, 3 likely, 4 the family's word, 5 records disagree, 6 only the tree says so
-  // (the words of page_evidence.LEVELS, in their order, by link_sure.py); 0 for a step that is no birth tie. weak: the step least sure, the first
-  // from home when several are (tied), or -1 when every one is sure
-  function sure(I, path) {
-    const up = (c, p) => linkKind(I, c, p) ? 0 : I[c].fa === p ? I[c].ls >> 3 : I[c].mo === p ? I[c].ls & 7 : 0;
-    const steps = path.slice(1).map((b, i) => up(path[i], b) || up(b, path[i])), worst = Math.max(0, ...steps);
-    return { steps, weak: worst > 2 ? steps.indexOf(worst) : -1, tied: steps.filter((s) => s === worst).length > 1 };
-  }
-
+  // How sure the link from child c up to parent p is (the card's ls, numbered by tools/site/link_sure.py); 0 where p is no parent by birth
+  const sure = (I, c, p) => (!I[c] || linkKind(I, c, p) ? 0 : I[c].fa === p ? I[c].ls >> 3 : I[c].mo === p ? I[c].ls & 7 : 0);
   const api = { PARTNER, FORMER, word, type, linkKind, sure, parentWord, childWord, siblingWord, household, of, sentence };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.Kin = api;

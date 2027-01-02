@@ -67,11 +67,14 @@ h3, h4 { font-size: 1.1rem; }
 /* "Fit all": the tree in a view of its own that covers the screen. Sized by CSS alone (inset 0, then the viewport units: dvw/dvh follow
    the visible area with the toolbars, vw/vh and the plain inset are the fallbacks), so a turn of the device resizes it with no script
    involved; tree.js only fits the tree again to whatever size its body ends up. It is a child of <body> (no transform, filter or
-   contain on an ancestor to turn position: fixed into something else). The page under it is locked for real: html and body
-   overflow hidden, and body itself position: fixed (tree.js sets its top to minus the scroll offset and puts the page back on Close),
-   which is what stops iOS scrolling it under a finger */
+   contain on an ancestor to turn position: fixed into something else). The page under it is locked by html and body
+   overflow hidden, and the view itself takes no touch scrolling (touch-action, overscroll-behavior). The page is never moved: fixing
+   body in place and offsetting it by the scroll left iOS Safari with a toolbar-sized empty band above the view (seen on an iPad,
+   2027-01-01, opened after scrolling down) */
 html.fit-open { overflow: hidden; overscroll-behavior: none; scrollbar-gutter: auto; }
-html.fit-open body { overflow: hidden; position: fixed; left: 0; right: 0; width: 100%; overscroll-behavior: none; }
+html.fit-open body { overflow: hidden; overscroll-behavior: none; }
+.fitkey { display: flex; flex-wrap: wrap; gap: .1rem .7rem; color: var(--muted); font-size: .8rem; white-space: nowrap; }
+.fitkey:empty { display: none; }
 .fitview { position: fixed; inset: 0; width: 100vw; width: 100dvw; height: 100vh; height: 100dvh; max-width: none; margin: 0; z-index: 100; display: flex; flex-direction: column; background: var(--chart1);
   overflow: hidden; overscroll-behavior: contain; touch-action: none; }
 .fithead { flex: none; display: flex; align-items: center; gap: .5rem; background: var(--hdr); border-bottom: 1px solid var(--line); color: var(--ink);
@@ -95,7 +98,10 @@ html.fit-open body { overflow: hidden; position: fixed; left: 0; right: 0; width
 /* no gliding here: a change of scale (the fit, a pinch) changes every box's computed position, and a transition would make them fly */
 .fitview .box, .chart.scaling .box { transition: none; }
 svg.lines { position: absolute; left: 0; top: 0; overflow: visible; transition: opacity .25s; }
-svg.lines path { fill: none; stroke: var(--conn); stroke-width: 1.4; }
+svg.lines path, .fitkey path { fill: none; stroke: var(--conn); stroke-width: 1.4; }
+/* "Whole tree": how sure a parent link is (chart.js grades); wavy is drawn in the path itself */
+svg.lines path.dashed, .fitkey path.dashed { stroke-dasharray: 5 3; }
+svg.lines path.dotted, .fitkey path.dotted { stroke-dasharray: 0 4; stroke-linecap: round; stroke-width: 2.4; }
 .box { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px;
   padding: .3rem .5rem; background: var(--box); border: 1px solid var(--boxline); border-radius: 8px; color: var(--ink);
   text-decoration: none; overflow-wrap: anywhere; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.2;
@@ -115,7 +121,8 @@ a.anc:not(.box)::before { content: ""; display: inline-block; width: 6px; height
 .box.cp .rl { font-size: 11px; }
 .box.cp.focus .nm { font-size: 14px; }
 .box.cp.st { padding-right: 16px; }
-.box.cp .up { display: none; }
+.box.cp .up { top: 0; left: auto; right: 2px; margin: 0; border-width: 4px 4px 0; border-top-width: 0; } /* the same mark, in the corner: a small box has no room above the name */
+.box.cp.st .up { right: 18px; }
 .box.st { padding-right: 20px; }
 .box.mr { padding-top: 14px; } /* room for the up arrow above the name */
 .box.measure { visibility: hidden; height: auto !important; pointer-events: none; transition: none; }
@@ -278,16 +285,6 @@ header .homebtn { color: var(--onaccent); background: var(--accent); border-radi
 .path a { color: var(--accent); text-decoration: none; padding: .1rem .15rem; }
 .path .dir { color: var(--muted); font-size: .85em; padding: .2rem .1rem; cursor: default; white-space: nowrap; }
 #path .dir { opacity: .7; }
-/* how sure a parent link is, by its line (in the folded evidence part); the "?" marks the least sure one */
-.path button.dir { font-family: inherit; line-height: inherit; border: 0; background: none; cursor: pointer; }
-.path .solid::before, .path .dashed::before, .path .dotted::before { content: ""; display: inline-block; width: 22px; margin-right: 2px; vertical-align: .28em; border-top: 2px solid var(--ink); }
-.path .dashed::before { border: 0; height: 2px; background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 8px); }
-.path .dotted::before { border-top: 3px dotted var(--ink); }
-.path .wavy::before { content: "\a0\a0\a0\a0\a0\a0"; margin-right: 2px; text-decoration: underline wavy var(--ink); text-underline-offset: -.45em; }
-.path .weak { display: inline-block; width: 1.25em; margin-left: 3px; border-radius: 50%; background: var(--story); color: #fff; font: bold 12px/1.25 system-ui, sans-serif; text-align: center; }
-/* the key's pieces do not break inside */
-.path .key > span:not(.dir):not(.weak) { white-space: nowrap; margin-right: .8em; }
-.path .key { color: var(--muted); font-size: .8rem; line-height: 1.5; }
 .path button.more { font: inherit; border: 1px solid var(--line); background: none; color: var(--accent); border-radius: 6px; padding: 0 .5rem; cursor: pointer; }
 
 /* light / dark / auto switch in the footer */
